@@ -2,18 +2,43 @@ import { Terminal } from '@xterm/headless';
 import * as pty from 'node-pty';
 import { platform } from 'os';
 
+/**
+ * Options for configuring a terminal session.
+ */
 export interface TerminalSessionOptions {
+  /** The number of columns in the terminal. Defaults to 80. */
   cols?: number;
+  /** The number of rows in the terminal. Defaults to 24. */
   rows?: number;
+  /** The working directory for the process. Defaults to current directory. */
   cwd?: string;
+  /** Environment variables for the process. Defaults to current environment. */
   env?: Record<string, string>;
 }
 
+/**
+ * Orchestrates a cross-platform pseudo-terminal (PTY) and a headless terminal emulator.
+ * This class provides a high-level API for simulating user interactions and
+ * asserting on the terminal state.
+ * 
+ * @example
+ * ```ts
+ * const session = new TerminalSession();
+ * await session.start('node', ['app.js']);
+ * await session.waitForText('Welcome');
+ * session.write('user-input');
+ * session.pressKey('enter');
+ * ```
+ */
 export class TerminalSession {
   private terminal: Terminal;
   private ptyProcess: pty.IPty | null = null;
   private isClosed = false;
 
+  /**
+   * Initializes a new TerminalSession with optional settings.
+   * @param options Configuration for columns, rows, etc.
+   */
   constructor(options: TerminalSessionOptions = {}) {
     this.terminal = new Terminal({
       cols: options.cols || 80,
@@ -22,6 +47,14 @@ export class TerminalSession {
     });
   }
 
+  /**
+   * Spawns the command in a cross-platform pseudo-terminal.
+   * Pipes output from the process into the headless terminal emulator.
+   * 
+   * @param command The executable to run (e.g., 'bash', 'node', 'powershell.exe').
+   * @param args Command line arguments.
+   * @param options Override session options for this specific process.
+   */
   public async start(command: string, args: string[] = [], options: TerminalSessionOptions = {}): Promise<void> {
     const shell = platform() === 'win32' ? 'powershell.exe' : 'bash';
     const finalCommand = command || shell;
@@ -45,6 +78,10 @@ export class TerminalSession {
     });
   }
 
+  /**
+   * Writes raw string data to the PTY's standard input.
+   * Useful for text input or custom control sequences.
+   */
   public write(data: string): void {
     if (this.ptyProcess) {
       this.ptyProcess.write(data);
@@ -52,8 +89,10 @@ export class TerminalSession {
   }
 
   /**
-   * Simulates a key press.
-   * @param key Common key name or ANSI sequence
+   * Simulates a key press (e.g., 'enter', 'tab').
+   * Supports common names and raw ANSI sequences.
+   * 
+   * @param key The key name or ANSI sequence to send.
    */
   public pressKey(key: 'enter' | 'tab' | 'backspace' | 'escape' | string): void {
     const keyMap: Record<string, string> = {
@@ -66,6 +105,9 @@ export class TerminalSession {
     this.write(sequence);
   }
 
+  /**
+   * Resizes both the PTY and the headless emulator buffer.
+   */
   public resize(cols: number, rows: number): void {
     if (this.ptyProcess) {
       this.ptyProcess.resize(cols, rows);
@@ -73,6 +115,10 @@ export class TerminalSession {
     this.terminal.resize(cols, rows);
   }
 
+  /**
+   * Captures a plain-text snapshot of the current terminal buffer.
+   * ANSI sequences are stripped to provide clean readable text.
+   */
   public getScreen(): string {
     const buffer = this.terminal.buffer.active;
     let screenText = '';
@@ -85,6 +131,9 @@ export class TerminalSession {
     return screenText.trimEnd();
   }
 
+  /**
+   * Retrieves the current (x, y) coordinates of the cursor in the terminal.
+   */
   public getCursorPosition(): { x: number; y: number } {
     return {
       x: this.terminal.buffer.active.cursorX,
@@ -93,7 +142,11 @@ export class TerminalSession {
   }
 
   /**
-   * Waits for a condition to be met by the terminal screen state.
+   * Generic waiter that polls the terminal screen until a condition is met.
+   * Throws an informative error if the timeout is reached.
+   * 
+   * @param predicate A function that evaluates the current screen state.
+   * @param options Timeout and error message configuration.
    */
   public async waitFor(
     predicate: (screen: string) => boolean,
@@ -110,6 +163,9 @@ export class TerminalSession {
     throw new Error(`${errorMessage} (Screen output:\n${this.getScreen()})`);
   }
 
+  /**
+   * Waits for specific text to appear anywhere on the terminal screen.
+   */
   public async waitForText(text: string, timeoutMs: number = 5000): Promise<void> {
     return this.waitFor((screen) => screen.includes(text), {
       timeoutMs,
@@ -117,6 +173,9 @@ export class TerminalSession {
     });
   }
 
+  /**
+   * Waits for a regular expression to match the terminal screen content.
+   */
   public async waitForRegex(regex: RegExp, timeoutMs: number = 5000): Promise<void> {
     return this.waitFor((screen) => regex.test(screen), {
       timeoutMs,
@@ -124,6 +183,9 @@ export class TerminalSession {
     });
   }
 
+  /**
+   * Waits for the spawned process to exit.
+   */
   public async waitForExit(timeoutMs: number = 5000): Promise<void> {
     const startTime = Date.now();
     while (Date.now() - startTime < timeoutMs) {
@@ -135,6 +197,9 @@ export class TerminalSession {
     throw new Error('Timeout waiting for process to exit');
   }
 
+  /**
+   * Kills the PTY process and disposes of the terminal emulator resources.
+   */
   public close(): void {
     if (this.isClosed) return;
     this.isClosed = true;
