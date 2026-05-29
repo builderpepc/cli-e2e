@@ -22,26 +22,21 @@ await session.waitForRegex(/Welcome, admin!/);
 session.close();
 ```
 
-## API
+## Features
 
-- **`start(command, args, options)`** — Spawn a CLI process in a PTY
-- **`write(text)`** — Send raw text to the terminal
-- **`pressKey(key)`** — Simulate a key (`enter`, `tab`, `backspace`, `escape`, ...)
-- **`waitForText(text, timeout)`** — Block until the string appears on screen
-- **`waitForRegex(regex, timeout)`** — Block until the regex matches the screen
-- **`getScreen()`** — Current plain-text terminal contents
-- **`getCursorPosition()`** — Returns `{ x, y }` cursor position
-- **`waitForExit(timeout)`** — Block until the process exits
-- **`assertSnapshot(name, options)`** — Text snapshot regression testing
-- **`assertImageSnapshot(name, options)`** — PNG snapshot regression testing
+| Feature | Description |
+|---------|-------------|
+| True terminal emulation | Handles ANSI escape codes and complex TUI states via `@xterm/headless` |
+| Cross-platform | Consistent behavior on Windows (ConPTY), macOS, and Linux |
+| Language agnostic | Test CLIs written in any language — Node, Python, Go, Rust, etc. |
+| Smart waiting | Wait for text, regex patterns, or process exit |
+| Text snapshots | Save and assert terminal screen state for regression testing |
+| Image snapshots | Pixel-level PNG screenshot comparison |
+| Recording | Capture GIF and MP4 demos of terminal sessions |
 
-## Documentation
+## API Reference
 
-```bash
-npm run docs --workspace=packages/core
-```
-
-Open `packages/core/docs/index.html` for the full API reference.
+Full API documentation is available at **https://builderpepc.github.io/cli-e2e/**.
 
 ## cli-explorer
 
