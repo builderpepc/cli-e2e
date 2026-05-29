@@ -39,7 +39,7 @@ export interface SnapshotOptions {
   updateSnapshots?: boolean;
 }
 
-export { TerminalTheme, ImageSnapshotOptions } from './imageSnapshot';
+export { TerminalTheme, ImageSnapshotOptions, renderToImage } from './imageSnapshot';
 
 export { RecordingOptions } from './gifRecording';
 
@@ -435,6 +435,15 @@ export class TerminalSession {
     throw new Error(`${errorMessage}\n(timed out after ${timeoutMs}ms)\n(Screen output:\n${this.getScreen()})`);
   }
 
+  public async waitForBufferText(text: string, timeoutMs = 5000): Promise<void> {
+    const start = Date.now();
+    while (Date.now() - start < timeoutMs) {
+      if (this.getFullBuffer().includes(text)) return;
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    throw new Error(`waitForBufferText: "${text}" not found in buffer after ${timeoutMs}ms`);
+  }
+
   public async scrollUntilText(text: string, options?: ScrollUntilOptions): Promise<void> {
     const strict = options?.strict ?? true;
     return this.scrollUntil(
@@ -491,6 +500,15 @@ export class TerminalSession {
   /** Returns the completed GIF buffer. Only available after close() when recording was configured. */
   public getRecording(): Buffer | null {
     return this._completedRecording;
+  }
+
+  public get isAlive(): boolean {
+    return !this.isClosed;
+  }
+
+  public async renderScreenshot(options?: import('./imageSnapshot').ImageSnapshotOptions): Promise<Buffer> {
+    const { renderToImage } = require('./imageSnapshot') as typeof import('./imageSnapshot');
+    return renderToImage(this.terminal, options);
   }
 
   public close(): void {

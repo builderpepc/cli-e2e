@@ -4,7 +4,7 @@
 import { TerminalSession } from '../src/TerminalSession';
 import path from 'path';
 
-const tsNodeBin = path.join(__dirname, '..', 'node_modules', 'ts-node', 'dist', 'bin.js');
+const tsNodeBin = require.resolve('ts-node/dist/bin.js');
 const helloCli  = path.join(__dirname, '..', 'examples', 'hello-cli.ts');
 const scrollCli = path.join(__dirname, '..', 'examples', 'scroll-cli.ts');
 

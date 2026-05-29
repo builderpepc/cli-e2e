@@ -1,31 +1,11 @@
 {
-  "name": "cli-e2e",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "name": "cli-e2e-monorepo",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "docs": "typedoc --out docs src/TerminalSession.ts"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
-  "dependencies": {
-    "@fontsource/jetbrains-mono": "^5.2.8",
-    "@napi-rs/canvas": "^1.0.0",
-    "@xterm/headless": "^6.0.0",
-    "gif-encoder-2": "^1.0.5",
-    "node-pty": "^1.1.0",
-    "pixelmatch": "^7.2.0",
-    "pngjs": "^7.0.0"
-  },
-  "devDependencies": {
-    "@types/node": "^25.6.0",
-    "@types/pngjs": "^6.0.5",
-    "ts-node": "^10.9.2",
-    "typedoc": "^0.28.19",
-    "typescript": "^6.0.2",
-    "vitest": "^4.1.4"
+    "build": "npm run build --workspace=packages/core && npm run build --workspace=packages/cli",
+    "test": "npm run test --workspace=packages/core"
   }
 }

@@ -1,0 +1,29 @@
+{
+  "name": "cli-explorer",
+  "version": "0.1.0",
+  "description": "Installable CLI for coding agents to interactively explore terminal/TUI applications",
+  "type": "commonjs",
+  "main": "./dist/cli.js",
+  "bin": {
+    "cli-explorer": "./dist/cli.js"
+  },
+  "files": [
+    "dist/",
+    "skills/",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node -e \"const f='dist/cli.js',s=require('fs'),c=s.readFileSync(f,'utf8');if(!c.startsWith('#!/')){s.writeFileSync(f,'#!/usr/bin/env node\\n'+c);}\" && node -e \"try{require('fs').chmodSync('dist/cli.js',0o755)}catch(e){}\""
+  },
+  "dependencies": {
+    "cli-e2e": "*",
+    "commander": "^12.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^25.6.0",
+    "typescript": "^6.0.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -9,7 +9,7 @@ async function runTest() {
   });
 
   const cliPath = path.resolve('examples/hello-cli.ts');
-  const tsNodePath = path.resolve('node_modules/ts-node/dist/bin.js');
+  const tsNodePath = require.resolve('ts-node/dist/bin.js');
   const command = process.execPath;
   const args = [tsNodePath, cliPath];
 

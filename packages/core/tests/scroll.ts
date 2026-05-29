@@ -6,7 +6,7 @@
 import { TerminalSession } from '../src/TerminalSession';
 import path from 'path';
 
-const tsNodeBin = path.join(__dirname, '..', 'node_modules', 'ts-node', 'dist', 'bin.js');
+const tsNodeBin = require.resolve('ts-node/dist/bin.js');
 const scrollCli = path.join(__dirname, '..', 'examples', 'scroll-cli.ts');
 
 type Result = { name: string; ok: boolean; error?: string };

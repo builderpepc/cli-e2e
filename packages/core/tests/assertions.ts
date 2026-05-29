@@ -5,7 +5,7 @@ import { TerminalSession } from '../src/TerminalSession';
 import { promises as fs } from 'fs';
 import path from 'path';
 
-const tsNodeBin = path.join(__dirname, '..', 'node_modules', 'ts-node', 'dist', 'bin.js');
+const tsNodeBin = require.resolve('ts-node/dist/bin.js');
 const helloCli = path.join(__dirname, '..', 'examples', 'hello-cli.ts');
 const multiTextCli = path.join(__dirname, '..', 'examples', 'multi-text-cli.ts');
 const snapshotDir = path.join(__dirname, '__snapshots__');
