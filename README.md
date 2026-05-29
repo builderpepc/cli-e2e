@@ -5,7 +5,7 @@ A lightweight, cross-platform library for end-to-end testing of interactive CLI 
 ## Install
 
 ```bash
-npm install cli-e2e
+npm install github:builderpepc/cli-e2e
 ```
 
 ## Usage

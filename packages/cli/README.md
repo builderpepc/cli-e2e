@@ -5,13 +5,10 @@ An installable CLI that lets coding agents (Claude Code, etc.) drive any termina
 ## Install
 
 ```bash
-npm install -g cli-explorer
-```
-
-Or run without installing:
-
-```bash
-npx cli-explorer open bash
+git clone https://github.com/builderpepc/cli-e2e.git
+cd cli-e2e
+npm install && npm run build
+npm link --workspace=packages/cli
 ```
 
 ## Install agent skill
