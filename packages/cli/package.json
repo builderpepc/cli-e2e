@@ -1,6 +1,6 @@
 {
   "name": "cli-explorer",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Installable CLI for coding agents to interactively explore terminal/TUI applications",
   "type": "commonjs",
   "main": "./dist/cli.js",
