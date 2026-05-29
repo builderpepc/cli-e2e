@@ -2,6 +2,9 @@
 
 A lightweight, cross-platform library for end-to-end testing of interactive CLI and TUI applications. It uses `node-pty` for real terminal emulation and `@xterm/headless` for high-fidelity state parsing (colors, cursor, and complex buffers).
 
+> [!WARNING]
+> **This project is experimental and not yet ready for production use!**
+
 ## Install
 
 ```bash
