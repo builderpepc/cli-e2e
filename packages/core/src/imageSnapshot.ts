@@ -45,13 +45,26 @@ function loadPixelmatch(): (img1: Uint8Array, img2: Uint8Array, output: Uint8Arr
 
 // --- Font registration ---
 
+// Each face gets its own family. Sharing one family and selecting with the "bold" keyword makes
+// @napi-rs/canvas >= 1.2 use the last registered face for everything, and synthesize extra bold.
+const REGULAR_FONT = 'JetBrainsMono';
+const BOLD_FONT = 'JetBrainsMonoBold';
+
 let fontsRegistered = false;
 
 function ensureFontsRegistered(GlobalFonts: any): void {
   if (fontsRegistered) return;
   const fontsDir = path.join(__dirname, 'fonts');
-  GlobalFonts.registerFromPath(path.join(fontsDir, 'JetBrainsMono-Regular.ttf'), 'JetBrainsMono');
-  GlobalFonts.registerFromPath(path.join(fontsDir, 'JetBrainsMono-Bold.ttf'), 'JetBrainsMono');
+  for (const [family, file] of [
+    [REGULAR_FONT, 'JetBrainsMono-Regular.ttf'],
+    [BOLD_FONT, 'JetBrainsMono-Bold.ttf'],
+  ]) {
+    const fontPath = path.join(fontsDir, file);
+    // Failing silently would fall back to a system font and make snapshots machine-dependent
+    if (!GlobalFonts.registerFromPath(fontPath, family)) {
+      throw new Error(`Failed to load bundled font: ${fontPath}`);
+    }
+  }
   fontsRegistered = true;
 }
 
@@ -161,7 +174,7 @@ export function renderToCanvas(terminal: Terminal, options: ImageSnapshotOptions
   const ctx    = canvas.getContext('2d');
 
   // Measure actual font ascent for correct text baseline
-  ctx.font = `${fontSize}px JetBrainsMono`;
+  ctx.font = `${fontSize}px ${REGULAR_FONT}`;
   const measured = ctx.measureText('M');
   const ascent   = (measured.actualBoundingBoxAscent as number) ?? Math.round(fontSize * 1.0);
 
@@ -195,7 +208,7 @@ export function renderToCanvas(terminal: Terminal, options: ImageSnapshotOptions
       const chars = cell.getChars();
       if (chars && chars !== ' ') {
         const bold = cell.isBold() !== 0;
-        ctx.font      = `${bold ? 'bold ' : ''}${fontSize}px JetBrainsMono`;
+        ctx.font      = `${fontSize}px ${bold ? BOLD_FONT : REGULAR_FONT}`;
         ctx.fillStyle = `rgb(${fg.r},${fg.g},${fg.b})`;
         ctx.fillText(chars, cx, cy + ascent);
       }

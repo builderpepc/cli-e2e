@@ -13,17 +13,19 @@
     "README.md"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json && node -e \"const f='dist/cli.js',s=require('fs'),c=s.readFileSync(f,'utf8');if(!c.startsWith('#!/')){s.writeFileSync(f,'#!/usr/bin/env node\\n'+c);}\" && node -e \"try{require('fs').chmodSync('dist/cli.js',0o755)}catch(e){}\""
+    "build": "tsc -p tsconfig.json && node -e \"const f='dist/cli.js',s=require('fs'),c=s.readFileSync(f,'utf8');if(!c.startsWith('#!/')){s.writeFileSync(f,'#!/usr/bin/env node\\n'+c);}\" && node -e \"try{require('fs').chmodSync('dist/cli.js',0o755)}catch(e){}\"",
+    "test": "tsx tests/cli.ts"
   },
   "dependencies": {
     "cli-e2e": "*",
-    "commander": "^12.1.0"
+    "commander": "^15.1.0"
   },
   "devDependencies": {
-    "@types/node": "^25.6.0",
-    "typescript": "^6.0.2"
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22.12"
   }
 }

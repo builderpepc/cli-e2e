@@ -4,7 +4,7 @@
 import { TerminalSession } from '../src/TerminalSession';
 import path from 'path';
 
-const tsNodeBin = require.resolve('ts-node/dist/bin.js');
+const tsxBin = require.resolve('tsx/cli');
 const helloCli = path.join(__dirname, '..', 'examples', 'hello-cli.ts');
 const scrollCli = path.join(__dirname, '..', 'examples', 'scroll-cli.ts');
 
@@ -49,7 +49,7 @@ function report(): void {
   await test('waitForExit resolves when process exits normally', async () => {
     const session = new TerminalSession({ cols: 80, rows: 24 });
     try {
-      await session.start(process.execPath, [tsNodeBin, helloCli]);
+      await session.start(process.execPath, [tsxBin, helloCli]);
       await session.waitForText('What is your name?', 5000);
       session.write('Alice');
       session.pressKey('enter');
@@ -62,7 +62,7 @@ function report(): void {
   await test('waitForExit times out when process does not exit', async () => {
     const session = new TerminalSession({ cols: 80, rows: 24 });
     try {
-      await session.start(process.execPath, [tsNodeBin, helloCli]);
+      await session.start(process.execPath, [tsxBin, helloCli]);
       await session.waitForText('What is your name?', 5000);
       // Don't send any input — process waits indefinitely
       await assertThrows(() => session.waitForExit(500), 'Timeout waiting for process to exit');
@@ -73,7 +73,7 @@ function report(): void {
 
   await test('waitForExit resolves immediately if already closed', async () => {
     const session = new TerminalSession({ cols: 80, rows: 24 });
-    await session.start(process.execPath, [tsNodeBin, helloCli]);
+    await session.start(process.execPath, [tsxBin, helloCli]);
     await session.waitForText('What is your name?', 5000);
     session.close(); // force close
     // Should resolve immediately since isClosed is already true
@@ -85,7 +85,7 @@ function report(): void {
   await test('resize changes terminal dimensions', async () => {
     const session = new TerminalSession({ cols: 80, rows: 24 });
     try {
-      await session.start(process.execPath, [tsNodeBin, helloCli]);
+      await session.start(process.execPath, [tsxBin, helloCli]);
       await session.waitForText('What is your name?', 5000);
       // Resize and verify getScreen reflects new row count
       session.resize(120, 30);
@@ -102,7 +102,7 @@ function report(): void {
   await test('resize to narrower cols causes getScreen to use new width', async () => {
     const session = new TerminalSession({ cols: 80, rows: 24 });
     try {
-      await session.start(process.execPath, [tsNodeBin, scrollCli]);
+      await session.start(process.execPath, [tsxBin, scrollCli]);
       await session.waitForText('End of scroll output', 5000);
       // Resize to very narrow width — should not throw
       session.resize(40, 10);
@@ -121,7 +121,7 @@ function report(): void {
   await test('getCursorPosition returns numeric x and y', async () => {
     const session = new TerminalSession({ cols: 80, rows: 24 });
     try {
-      await session.start(process.execPath, [tsNodeBin, helloCli]);
+      await session.start(process.execPath, [tsxBin, helloCli]);
       await session.waitForText('What is your name?', 5000);
       const { x, y } = session.getCursorPosition();
       if (typeof x !== 'number' || typeof y !== 'number') {
@@ -138,7 +138,7 @@ function report(): void {
   await test('getCursorPosition x advances after writing text', async () => {
     const session = new TerminalSession({ cols: 80, rows: 24 });
     try {
-      await session.start(process.execPath, [tsNodeBin, helloCli]);
+      await session.start(process.execPath, [tsxBin, helloCli]);
       await session.waitForText('What is your name?', 5000);
       const before = session.getCursorPosition();
       session.write('Hello');
@@ -156,7 +156,7 @@ function report(): void {
   await test('getCursorPosition y is within terminal rows', async () => {
     const session = new TerminalSession({ cols: 80, rows: 24 });
     try {
-      await session.start(process.execPath, [tsNodeBin, helloCli]);
+      await session.start(process.execPath, [tsxBin, helloCli]);
       await session.waitForText('What is your name?', 5000);
       const { y } = session.getCursorPosition();
       if (y >= 24) {

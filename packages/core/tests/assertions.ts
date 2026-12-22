@@ -5,7 +5,7 @@ import { TerminalSession } from '../src/TerminalSession';
 import { promises as fs } from 'fs';
 import path from 'path';
 
-const tsNodeBin = require.resolve('ts-node/dist/bin.js');
+const tsxBin = require.resolve('tsx/cli');
 const helloCli = path.join(__dirname, '..', 'examples', 'hello-cli.ts');
 const multiTextCli = path.join(__dirname, '..', 'examples', 'multi-text-cli.ts');
 const snapshotDir = path.join(__dirname, '__snapshots__');
@@ -54,7 +54,7 @@ function report(): void {
   await test('assertSnapshot creates file on first run', async () => {
     const session = new TerminalSession({ cols: 80, rows: 24, snapshotDir });
     try {
-      await session.start(process.execPath, [tsNodeBin, helloCli]);
+      await session.start(process.execPath, [tsxBin, helloCli]);
       await session.waitForText('What is your name?', 5000);
       await session.assertSnapshot('hello-prompt');
       const exists = await fs.access(path.join(snapshotDir, 'hello-prompt.txt')).then(() => true).catch(() => false);
@@ -67,7 +67,7 @@ function report(): void {
   await test('assertSnapshot passes when screen matches stored', async () => {
     const session = new TerminalSession({ cols: 80, rows: 24, snapshotDir });
     try {
-      await session.start(process.execPath, [tsNodeBin, helloCli]);
+      await session.start(process.execPath, [tsxBin, helloCli]);
       await session.waitForText('What is your name?', 5000);
       // File already exists from previous test — should match
       await session.assertSnapshot('hello-prompt');
@@ -79,7 +79,7 @@ function report(): void {
   await test('assertSnapshot throws with diff on mismatch', async () => {
     const session = new TerminalSession({ cols: 80, rows: 24, snapshotDir });
     try {
-      await session.start(process.execPath, [tsNodeBin, helloCli]);
+      await session.start(process.execPath, [tsxBin, helloCli]);
       await session.waitForText('What is your name?', 5000);
       // Corrupt the stored snapshot
       await fs.writeFile(path.join(snapshotDir, 'hello-prompt.txt'), 'TOTALLY WRONG CONTENT');
@@ -92,7 +92,7 @@ function report(): void {
   await test('assertSnapshot with UPDATE_SNAPSHOTS=1 overwrites', async () => {
     const session = new TerminalSession({ cols: 80, rows: 24, snapshotDir });
     try {
-      await session.start(process.execPath, [tsNodeBin, helloCli]);
+      await session.start(process.execPath, [tsxBin, helloCli]);
       await session.waitForText('What is your name?', 5000);
       // File has wrong content from previous test; update should fix it
       process.env['UPDATE_SNAPSHOTS'] = '1';
@@ -109,7 +109,7 @@ function report(): void {
   await test('assertSnapshot with fullBuffer source', async () => {
     const session = new TerminalSession({ cols: 80, rows: 24, snapshotDir });
     try {
-      await session.start(process.execPath, [tsNodeBin, helloCli]);
+      await session.start(process.execPath, [tsxBin, helloCli]);
       await session.waitForText('What is your name?', 5000);
       await session.assertSnapshot('hello-fullbuffer', { source: 'fullBuffer' });
       await session.assertSnapshot('hello-fullbuffer', { source: 'fullBuffer' });
@@ -121,7 +121,7 @@ function report(): void {
   await test('assertSnapshot sanitizes slashes in name', async () => {
     const session = new TerminalSession({ cols: 80, rows: 24, snapshotDir });
     try {
-      await session.start(process.execPath, [tsNodeBin, helloCli]);
+      await session.start(process.execPath, [tsxBin, helloCli]);
       await session.waitForText('What is your name?', 5000);
       await session.assertSnapshot('some/nested/name');
       const exists = await fs.access(path.join(snapshotDir, 'some-nested-name.txt')).then(() => true).catch(() => false);
@@ -136,7 +136,7 @@ function report(): void {
   await test('assertScreenEquals passes when screens match', async () => {
     const session = new TerminalSession({ cols: 80, rows: 24 });
     try {
-      await session.start(process.execPath, [tsNodeBin, helloCli]);
+      await session.start(process.execPath, [tsxBin, helloCli]);
       await session.waitForText('What is your name?', 5000);
       const captured = session.getScreen();
       session.assertScreenEquals(captured);
@@ -148,7 +148,7 @@ function report(): void {
   await test('assertScreenEquals normalizes trailing whitespace', async () => {
     const session = new TerminalSession({ cols: 80, rows: 24 });
     try {
-      await session.start(process.execPath, [tsNodeBin, helloCli]);
+      await session.start(process.execPath, [tsxBin, helloCli]);
       await session.waitForText('What is your name?', 5000);
       const captured = session.getScreen();
       // Add trailing spaces to each line — normalization should make it match
@@ -162,7 +162,7 @@ function report(): void {
   await test('assertScreenEquals throws with diff on mismatch', async () => {
     const session = new TerminalSession({ cols: 80, rows: 24 });
     try {
-      await session.start(process.execPath, [tsNodeBin, helloCli]);
+      await session.start(process.execPath, [tsxBin, helloCli]);
       await session.waitForText('What is your name?', 5000);
       await assertThrows(
         () => session.assertScreenEquals('COMPLETELY WRONG'),
@@ -176,7 +176,7 @@ function report(): void {
   await test('assertScreenEquals detects screen change after interaction', async () => {
     const session = new TerminalSession({ cols: 80, rows: 24 });
     try {
-      await session.start(process.execPath, [tsNodeBin, helloCli]);
+      await session.start(process.execPath, [tsxBin, helloCli]);
       await session.waitForText('What is your name?', 5000);
       const before = session.getScreen();
       session.write('Alice');
@@ -194,7 +194,7 @@ function report(): void {
   await test('waitForText strict=true throws when text appears twice', async () => {
     const session = new TerminalSession({ cols: 80, rows: 10 });
     try {
-      await session.start(process.execPath, [tsNodeBin, multiTextCli]);
+      await session.start(process.execPath, [tsxBin, multiTextCli]);
       await session.waitForText('--- end ---', 5000, false); // ensure all output is rendered
       await assertThrows(
         () => session.waitForText('repeated-text', 1000, true),
@@ -208,7 +208,7 @@ function report(): void {
   await test('waitForText strict=false passes when text appears twice', async () => {
     const session = new TerminalSession({ cols: 80, rows: 10 });
     try {
-      await session.start(process.execPath, [tsNodeBin, multiTextCli]);
+      await session.start(process.execPath, [tsxBin, multiTextCli]);
       await session.waitForText('repeated-text', 5000, false);
     } finally {
       session.close();
@@ -218,7 +218,7 @@ function report(): void {
   await test('waitForText strict=true passes when text appears exactly once', async () => {
     const session = new TerminalSession({ cols: 80, rows: 10 });
     try {
-      await session.start(process.execPath, [tsNodeBin, multiTextCli]);
+      await session.start(process.execPath, [tsxBin, multiTextCli]);
       await session.waitForText('unique-text', 5000, true);
     } finally {
       session.close();
@@ -228,7 +228,7 @@ function report(): void {
   await test('waitForRegex strict=true throws when regex matches twice', async () => {
     const session = new TerminalSession({ cols: 80, rows: 10 });
     try {
-      await session.start(process.execPath, [tsNodeBin, multiTextCli]);
+      await session.start(process.execPath, [tsxBin, multiTextCli]);
       await session.waitForText('--- end ---', 5000, false);
       await assertThrows(
         () => session.waitForRegex(/repeated-text/, 1000, true),
@@ -242,7 +242,7 @@ function report(): void {
   await test('waitForRegex strict=false passes when regex matches twice', async () => {
     const session = new TerminalSession({ cols: 80, rows: 10 });
     try {
-      await session.start(process.execPath, [tsNodeBin, multiTextCli]);
+      await session.start(process.execPath, [tsxBin, multiTextCli]);
       await session.waitForRegex(/repeated-text/, 5000, false);
     } finally {
       session.close();

@@ -1,12 +1,39 @@
 {
   "name": "cli-e2e-monorepo",
+  "version": "0.2.0",
   "private": true,
+  "description": "Monorepo root. Also installable from GitHub as the cli-e2e library.",
+  "main": "./packages/core/dist/TerminalSession.js",
+  "types": "./packages/core/dist/TerminalSession.d.ts",
+  "exports": {
+    ".": {
+      "types": "./packages/core/dist/TerminalSession.d.ts",
+      "default": "./packages/core/dist/TerminalSession.js"
+    }
+  },
+  "files": [
+    "packages/core/dist/"
+  ],
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "tools/*"
   ],
   "scripts": {
     "build": "npm run build --workspace=packages/core && npm run build --workspace=packages/cli",
-    "test": "npm run test --workspace=packages/core",
-    "docs": "npm run docs --workspace=packages/core"
+    "prepare": "npm run build",
+    "test": "npm run test --workspace=packages/core && npm run test --workspace=packages/cli",
+    "test:install": "node tools/test-install.mjs",
+    "docs": "npm run docs --workspace=tools/docs"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "@xterm/headless": "^6.0.0",
+    "gif-encoder-2": "^1.0.5",
+    "node-pty": "^1.1.0",
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0"
+  },
+  "engines": {
+    "node": ">=22.12"
   }
 }
