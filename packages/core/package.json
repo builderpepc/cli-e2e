@@ -1,6 +1,6 @@
 {
   "name": "cli-e2e",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Terminal/TUI E2E testing library using node-pty and xterm headless",
   "type": "commonjs",
   "main": "./dist/TerminalSession.js",

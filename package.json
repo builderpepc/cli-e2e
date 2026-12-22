@@ -1,6 +1,6 @@
 {
   "name": "cli-e2e-monorepo",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Monorepo root. Also installable from GitHub as the cli-e2e library.",
   "main": "./packages/core/dist/TerminalSession.js",
