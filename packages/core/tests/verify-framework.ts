@@ -9,9 +9,9 @@ async function runTest() {
   });
 
   const cliPath = path.resolve('examples/hello-cli.ts');
-  const tsNodePath = require.resolve('ts-node/dist/bin.js');
+  const tsxPath = require.resolve('tsx/cli');
   const command = process.execPath;
-  const args = [tsNodePath, cliPath];
+  const args = [tsxPath, cliPath];
 
   console.log(`Running command: ${command} ${args.join(' ')}`);
 

@@ -8,8 +8,10 @@ A lightweight, cross-platform library for end-to-end testing of interactive CLI 
 ## Install
 
 ```bash
-npm install github:builderpepc/cli-e2e
+npm install cli-e2e@github:builderpepc/cli-e2e
 ```
+
+Requires Node.js 22.12 or later. Keep the `cli-e2e@` prefix: it sets the name you import. On Linux, `node-pty` is compiled during install, so you also need Python and a C++ compiler.
 
 ## Usage
 

@@ -31,7 +31,7 @@ cli-explorer close                              # end session
 ### Starting / stopping
 
 ```bash
-cli-explorer open <command> [args...]           # launch a program in a PTY
+cli-explorer open [options] <command> [args...] # launch a program in a PTY (options go before the command)
   --cols <n>           # width (default 80)
   --rows <n>           # height (default 24)
   --cwd <path>         # working directory
@@ -171,7 +171,7 @@ cli-explorer snapshot
 ### Regression test a TUI
 
 ```bash
-cli-explorer open myapp --snapshot-dir ./snapshots
+cli-explorer open --snapshot-dir ./snapshots myapp
 cli-explorer wait "Ready"
 cli-explorer snapshot save main-screen       # create baseline on first run
 cli-explorer snapshot assert main-screen     # verify on subsequent runs

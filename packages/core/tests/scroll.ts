@@ -6,7 +6,7 @@
 import { TerminalSession } from '../src/TerminalSession';
 import path from 'path';
 
-const tsNodeBin = require.resolve('ts-node/dist/bin.js');
+const tsxBin = require.resolve('tsx/cli');
 const scrollCli = path.join(__dirname, '..', 'examples', 'scroll-cli.ts');
 
 type Result = { name: string; ok: boolean; error?: string };
@@ -34,7 +34,7 @@ function report(): void {
 async function withSession(fn: (session: TerminalSession) => Promise<void>): Promise<void> {
   const session = new TerminalSession({ cols: 80, rows: 10 });
   try {
-    await session.start(process.execPath, [tsNodeBin, scrollCli]);
+    await session.start(process.execPath, [tsxBin, scrollCli]);
     await session.waitForText('End of scroll output', 10000);
     await fn(session);
   } finally {

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import * as path from 'path';
 import { Command } from 'commander';
 import { daemonCall } from './client.js';
 import { runInstall } from './install.js';
@@ -15,6 +16,8 @@ import type {
   ImageAssertResponse,
 } from './types.js';
 
+const { version } = require('../package.json') as { version: string };
+
 // If invoked with --daemon flag, boot the daemon and never parse CLI
 if (process.argv.includes('--daemon')) {
   import('./daemon.js').catch((err: unknown) => {
@@ -29,6 +32,9 @@ if (process.argv.includes('--daemon')) {
       process.exit(1);
     });
 }
+
+// The daemon keeps the working directory it was first started in, so every path must be
+// made absolute here, relative to where the user ran the command.
 
 function printOutput(session: SessionInfo, content: string, raw: boolean): void {
   if (raw) {
@@ -46,7 +52,7 @@ function buildCLI(): Command {
   program
     .name('cli-explorer')
     .description('Interactive terminal/TUI explorer for coding agents')
-    .version('0.1.0')
+    .version(version)
     .enablePositionalOptions()
     .option('-s, --session <name>', 'Session name', 'default')
     .option('--raw', 'Output only the raw value without headers');
@@ -67,8 +73,8 @@ function buildCLI(): Command {
         args: args ?? [],
         cols: Number(opts.cols),
         rows: Number(opts.rows),
-        cwd: opts.cwd,
-        snapshotDir: opts.snapshotDir,
+        cwd: path.resolve(opts.cwd ?? '.'),
+        snapshotDir: path.resolve(opts.snapshotDir ?? '__snapshots__'),
       });
       const snap = await daemonCall<SnapshotResponse>('GET', `/sessions/${enc(name)}/snapshot`);
       printOutput(snap.session, snap.screen, raw);
@@ -182,7 +188,7 @@ function buildCLI(): Command {
     .option('--output <path>', 'Save PNG to this file path')
     .action(async (opts, cmd) => {
       const { session: name, raw } = cmd.optsWithGlobals() as { session: string; raw: boolean };
-      const qs = opts.output ? `?output=${encodeURIComponent(opts.output)}` : '';
+      const qs = opts.output ? `?output=${encodeURIComponent(path.resolve(opts.output))}` : '';
       const resp = await daemonCall<ScreenshotResponse>('GET', `/sessions/${enc(name)}/screenshot${qs}`);
       if (raw) {
         console.log(resp.savedTo ?? resp.data);
@@ -346,7 +352,7 @@ function buildCLI(): Command {
     .action(async (opts, cmd) => {
       const { session: name, raw } = cmd.parent!.parent!.optsWithGlobals() as { session: string; raw: boolean };
       await daemonCall<CommandResponse>('POST', `/sessions/${enc(name)}/record/start`, {
-        outputPath: opts.output,
+        outputPath: opts.output && path.resolve(opts.output),
       });
       if (!raw) console.log(`Recording started for session '${name}'.`);
     });

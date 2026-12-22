@@ -4,7 +4,7 @@
 import { TerminalSession } from '../src/TerminalSession';
 import path from 'path';
 
-const tsNodeBin = require.resolve('ts-node/dist/bin.js');
+const tsxBin = require.resolve('tsx/cli');
 const helloCli  = path.join(__dirname, '..', 'examples', 'hello-cli.ts');
 const scrollCli = path.join(__dirname, '..', 'examples', 'scroll-cli.ts');
 
@@ -47,7 +47,7 @@ function report(): void {
   await test('stopRecording returns a GIF Buffer with correct magic bytes', async () => {
     const session = new TerminalSession({ cols: 80, rows: 24 });
     try {
-      await session.start(process.execPath, [tsNodeBin, helloCli]);
+      await session.start(process.execPath, [tsxBin, helloCli]);
       await session.waitForText('What is your name?', 5000);
       session.startRecording({ fps: 5 });
       await new Promise((r) => setTimeout(r, 400));
@@ -75,7 +75,7 @@ function report(): void {
 
     const session = new TerminalSession({ cols, rows });
     try {
-      await session.start(process.execPath, [tsNodeBin, helloCli]);
+      await session.start(process.execPath, [tsxBin, helloCli]);
       await session.waitForText('What is your name?', 5000);
       session.startRecording({ fps: 5 });
       await new Promise((r) => setTimeout(r, 200));
@@ -97,7 +97,7 @@ function report(): void {
   await test('GIF with more frames produces a larger file', async () => {
     const session = new TerminalSession({ cols: 80, rows: 24 });
     try {
-      await session.start(process.execPath, [tsNodeBin, helloCli]);
+      await session.start(process.execPath, [tsxBin, helloCli]);
       await session.waitForText('What is your name?', 5000);
 
       // Short recording: 1 frame
@@ -126,7 +126,7 @@ function report(): void {
   await test('stopRecording throws when not recording', async () => {
     const session = new TerminalSession({ cols: 80, rows: 24 });
     try {
-      await session.start(process.execPath, [tsNodeBin, helloCli]);
+      await session.start(process.execPath, [tsxBin, helloCli]);
       await session.waitForText('What is your name?', 5000);
       await assertThrows(async () => { await session.stopRecording(); }, 'No recording in progress');
     } finally {
@@ -137,7 +137,7 @@ function report(): void {
   await test('startRecording throws when already recording', async () => {
     const session = new TerminalSession({ cols: 80, rows: 24 });
     try {
-      await session.start(process.execPath, [tsNodeBin, helloCli]);
+      await session.start(process.execPath, [tsxBin, helloCli]);
       await session.waitForText('What is your name?', 5000);
       session.startRecording({ fps: 5 });
       await assertThrows(() => session.startRecording(), 'Recording already in progress');
@@ -149,7 +149,7 @@ function report(): void {
 
   await test('close() while recording does not throw', async () => {
     const session = new TerminalSession({ cols: 80, rows: 24 });
-    await session.start(process.execPath, [tsNodeBin, helloCli]);
+    await session.start(process.execPath, [tsxBin, helloCli]);
     await session.waitForText('What is your name?', 5000);
     session.startRecording({ fps: 5 });
     await new Promise((r) => setTimeout(r, 100));

@@ -2,7 +2,7 @@ import * as http from 'http';
 import * as os from 'os';
 import * as fs from 'fs';
 import * as path from 'path';
-import { TerminalSession } from 'cli-e2e';
+import { TerminalSession, ImageSnapshotMismatchError } from 'cli-e2e';
 import type {
   DaemonInfo,
   SessionInfo,
@@ -348,13 +348,10 @@ async function dispatch(req: http.IncomingMessage, res: http.ServerResponse): Pr
         maxDiffPixels: body.maxDiffPixels,
       });
     } catch (err) {
+      if (!(err instanceof ImageSnapshotMismatchError)) throw err;
       passed = false;
-      const msg = err instanceof Error ? err.message : String(err);
-      const match = msg.match(/(\d+) pixels differ/);
-      if (match) diffPixels = parseInt(match[1], 10);
-      // Extract diff path from error message if present
-      const diffMatch = msg.match(/diff image saved to (.+)/i);
-      if (diffMatch) diffPath = diffMatch[1].trim();
+      diffPixels = err.diffPixels;
+      diffPath = err.diffPath;
     }
     const snapshotPath = getSnapshotPath(managed, body.name, '.png');
     const resp: ImageAssertResponse = { session: sessionInfo(managed), passed, diffPixels, snapshotPath, diffPath };
@@ -448,7 +445,7 @@ async function dispatch(req: http.IncomingMessage, res: http.ServerResponse): Pr
 
 function getSnapshotPath(managed: ManagedSession, name: string, ext = '.txt'): string {
   // Replicate the sanitization from TerminalSession.assertSnapshot
-  const safe = name.replace(/[/\\:*?"<>|]/g, '_');
+  const safe = name.replace(/[/\\:*?"<>|]/g, '-');
   const snapshotDir = (managed.session as unknown as { snapshotDir?: string }).snapshotDir
     ?? path.join(process.cwd(), '__snapshots__');
   return path.join(snapshotDir, `${safe}${ext}`);

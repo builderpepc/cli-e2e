@@ -7,30 +7,32 @@
   "types": "./dist/TerminalSession.d.ts",
   "exports": {
     ".": {
-      "require": "./dist/TerminalSession.js",
-      "types": "./dist/TerminalSession.d.ts"
+      "types": "./dist/TerminalSession.d.ts",
+      "default": "./dist/TerminalSession.js"
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "test": "node -r ts-node/register tests/assertions.ts && node -r ts-node/register tests/scroll.ts && node -r ts-node/register tests/misc.ts && node -r ts-node/register tests/recording.ts && node -r ts-node/register tests/image-snapshot.ts",
-    "docs": "typedoc --out docs src/TerminalSession.ts"
+    "build": "tsc -p tsconfig.json && node -e \"require('fs').cpSync('src/fonts','dist/fonts',{recursive:true})\"",
+    "test": "tsx tests/assertions.ts && tsx tests/scroll.ts && tsx tests/misc.ts && tsx tests/recording.ts && tsx tests/image-snapshot.ts && tsx tests/spawn-options.ts && tsx tests/verify-framework.ts"
   },
   "dependencies": {
-    "@fontsource/jetbrains-mono": "^5.2.8",
-    "@napi-rs/canvas": "^1.0.0",
+    "@napi-rs/canvas": "^1.2.1",
     "@xterm/headless": "^6.0.0",
     "gif-encoder-2": "^1.0.5",
     "node-pty": "^1.1.0",
-    "pixelmatch": "^7.2.0",
+    "pixelmatch": "^8.0.0",
     "pngjs": "^7.0.0"
   },
   "devDependencies": {
-    "@types/node": "^25.6.0",
+    "@types/node": "^26.6.12",
     "@types/pngjs": "^6.0.5",
-    "ts-node": "^10.9.2",
-    "typedoc": "^0.28.19",
-    "typescript": "^6.0.2",
-    "vitest": "^4.1.4"
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  },
+  "files": [
+    "dist/"
+  ],
+  "engines": {
+    "node": ">=22.12"
   }
 }

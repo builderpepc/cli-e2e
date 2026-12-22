@@ -1,7 +1,7 @@
 import { Terminal } from '@xterm/headless';
 import * as pty from 'node-pty';
 import { platform } from 'os';
-import { promises as fs, writeFileSync, mkdirSync } from 'fs';
+import { promises as fs, writeFileSync, mkdirSync, accessSync, statSync, constants } from 'fs';
 import path from 'path';
 
 function resolveOutputFormat(
@@ -13,6 +13,33 @@ function resolveOutputFormat(
   if (ext === '.mp4') return 'mp4';
   if (ext === '.webm') return 'webm';
   return 'gif';
+}
+
+/**
+ * On Unix the PTY forks before exec, so a bad command or cwd would otherwise look like a
+ * session that started and exited. Check up front and throw instead. (On Windows node-pty
+ * already throws.)
+ */
+function assertSpawnable(command: string, cwd: string, env: Record<string, string>): void {
+  if (platform() === 'win32') return;
+
+  if (!statSync(cwd, { throwIfNoEntry: false })?.isDirectory()) {
+    throw new Error(`Working directory not found: ${cwd}`);
+  }
+
+  const hasSlash = command.includes('/');
+  if (!hasSlash && env.PATH === undefined) return; // execvp falls back to a system default path
+  const dirs = hasSlash ? [''] : env.PATH.split(path.delimiter);
+  const found = dirs.some((dir) => {
+    const candidate = path.resolve(cwd, dir, command);
+    try {
+      accessSync(candidate, constants.X_OK);
+      return statSync(candidate).isFile();
+    } catch {
+      return false;
+    }
+  });
+  if (!found) throw new Error(`Command not found or not executable: ${command}`);
 }
 
 export interface TerminalSessionOptions {
@@ -39,21 +66,38 @@ export interface SnapshotOptions {
   updateSnapshots?: boolean;
 }
 
-export { TerminalTheme, ImageSnapshotOptions, renderToImage } from './imageSnapshot';
+export { renderToImage } from './imageSnapshot';
+export type { TerminalTheme, ImageSnapshotOptions } from './imageSnapshot';
 
-export { RecordingOptions } from './gifRecording';
+export type { RecordingOptions } from './gifRecording';
+
+/** Thrown by assertImageSnapshot() when the rendered screen differs from the stored PNG. */
+export class ImageSnapshotMismatchError extends Error {
+  public readonly name = 'ImageSnapshotMismatchError';
+
+  constructor(
+    message: string,
+    public readonly diffPixels: number,
+    public readonly totalPixels: number,
+    public readonly diffPath: string
+  ) {
+    super(message);
+  }
+}
 
 export class TerminalSession {
   protected terminal: Terminal;
   private ptyProcess: pty.IPty | null = null;
   private isClosed = false;
   private snapshotDir: string;
+  private readonly options: TerminalSessionOptions;
   private _recording: import('./gifRecording').ActiveRecording | null = null;
   private _recordingInterval: NodeJS.Timeout | null = null;
   private _recordingConfig: (import('./gifRecording').RecordingOptions & { path?: string }) | null = null;
   private _completedRecording: Buffer | null = null;
 
   constructor(options: TerminalSessionOptions = {}) {
+    this.options = options;
     this.terminal = new Terminal({
       cols: options.cols ?? 80,
       rows: options.rows ?? 24,
@@ -66,17 +110,31 @@ export class TerminalSession {
     }
   }
 
-  public async start(command: string, args: string[] = [], options: TerminalSessionOptions = {}): Promise<void> {
+  /**
+   * Spawns the command in a PTY. cols, rows, cwd and env default to the values given to the
+   * constructor; pass them here to override.
+   */
+  public async start(
+    command: string,
+    args: string[] = [],
+    options: Pick<TerminalSessionOptions, 'cols' | 'rows' | 'cwd' | 'env'> = {}
+  ): Promise<void> {
     const shell = platform() === 'win32' ? 'powershell.exe' : 'bash';
     const finalCommand = command || shell;
 
-    this.ptyProcess = pty.spawn(finalCommand, args, {
-      name: 'xterm-color',
-      cols: options.cols ?? 80,
-      rows: options.rows ?? 24,
-      cwd: options.cwd || process.cwd(),
-      env: options.env || (process.env as Record<string, string>),
-    });
+    const cols = options.cols ?? this.terminal.cols;
+    const rows = options.rows ?? this.terminal.rows;
+    const cwd = path.resolve(options.cwd || this.options.cwd || process.cwd());
+    const env = options.env || this.options.env || (process.env as Record<string, string>);
+
+    assertSpawnable(finalCommand, cwd, env);
+
+    // Keep the emulator and the PTY the same size
+    if (cols !== this.terminal.cols || rows !== this.terminal.rows) {
+      this.terminal.resize(cols, rows);
+    }
+
+    this.ptyProcess = pty.spawn(finalCommand, args, { name: 'xterm-color', cols, rows, cwd, env });
 
     this.ptyProcess.onData((data) => {
       if (!this.isClosed) {
@@ -327,11 +385,14 @@ export class TerminalSession {
     if (!passes) {
       await fs.writeFile(receivedPath, rendered);
       await fs.writeFile(diffPath, diffBuffer);
-      throw new Error(
+      throw new ImageSnapshotMismatchError(
         `Image snapshot mismatch for "${name}": ${diffCount}/${totalPixels} pixels differ ` +
         `(${(fraction * 100).toFixed(2)}%)\n` +
         `  stored:   ${storedPath}\n  received: ${receivedPath}\n  diff:     ${diffPath}\n` +
-        `Run with UPDATE_SNAPSHOTS=1 to update.`
+        `Run with UPDATE_SNAPSHOTS=1 to update.`,
+        diffCount,
+        totalPixels,
+        diffPath
       );
     }
   }
